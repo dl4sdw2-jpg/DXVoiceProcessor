@@ -78,9 +78,9 @@ The project is distributed as source code only. No precompiled binaries or ready
 
 ### Requirements
 
-- Windows operating system
+- Windows operating system (64 Bit)
 - Microsoft .NET Framework 4.8.1
-- Visual Studio 2022 Community Edition (free)
+- Visual Studio Community Edition (free)
 - .NET Framework 4.8.1 development tools
 
 ### Building from Source
