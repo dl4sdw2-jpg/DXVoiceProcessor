@@ -1,4 +1,9 @@
-﻿using System;
+﻿// DX Voice Processor
+// Copyright (c) 2026 Jürgen Häfele
+// Licensed under the GPL-3.0 license
+// See LICENSE file in the project root.
+
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -457,73 +462,7 @@ namespace DXVoiceProcessor
             OnStatus($"Bandpass {low}-{high} Hz angewendet");
             // Implementierung mit NAudio BiQuadFilter möglich
         }
-        //public void ApplyBroadcastChain()
-        //{
-        //    OnStatus("🚀 Broadcast-Chain wird angewendet...");
-
-        //    ApplyToAudioData(data =>
-        //    {
-        //        // 1. Bandpass (80-12000 Hz) – einfache BiQuad-Kette
-        //        var lowPass = BiQuadFilter.LowPassFilter(sampleRate, 12000, 1.0f);
-        //        var highPass = BiQuadFilter.HighPassFilter(sampleRate, 80, 1.0f);
-
-        //        for (int i = 0; i < data.Length; i++)
-        //        {
-        //            float s = data[i];
-        //            s = highPass.Transform(s);
-        //            s = lowPass.Transform(s);
-        //            data[i] = s;
-        //        }
-        //    });
-
-        //    ApplyCompressor(-18f, 3.0f);
-        //    Limiter(0.95f);
-        //    NormalizeToTargetLevel(-1.0f);   // Broadcast-ähnlich
-
-        //    Analyze();                       // WICHTIG: Statistik + UI-Update
-        //    OnStatus("✅ Broadcast Normalizer abgeschlossen");
-        //}
-        //neu
-        //    public void ApplyBroadcastChain()
-        //    {
-        //        if (audioBuffer == null || audioBuffer.Length == 0)
-        //        {
-        //            OnStatus("Kein Audiopuffer geladen!");
-        //            return;
-        //        }
-
-        //        // 1. Bandpass (Sprache: 80–12000 Hz)
-        //        ApplyBandPass(80, 12000);
-
-        //        // 2. Equalizer (Beispiel: Bassabsenkung, Präsenzanhebung)
-        //        ApplyEqualizer(new[]
-        //        {
-        //    new EqBand { Frequency = 200, GainDb = -3 },   // Bass etwas absenken
-        //    new EqBand { Frequency = 2500, GainDb = +2 },  // Sprachverständlichkeit anheben
-        //    new EqBand { Frequency = 6000, GainDb = -1 }   // leichte Höhenabsenkung
-        //});
-
-        //        // 3. Noise Reduction (deine bestehende Methode)
-        //        ReduceNoise();
-
-        //        // 4. Trittschall-Filter (deine bestehende Methode)
-        //        ApplyHighPass(80);
-
-        //        // 5. De-Esser
-        //        ApplyDeEsser(thresholdDb: -20, ratio: 4.0f, freqLow: 4000, freqHigh: 9000);
-
-        //        // 6. Kompressor (Standardwerte oder erweitert)
-        //        ApplyCompressor(-18f, 3f); // einfache Variante mit Defaults
-
-        //        // 7. Limiter (neue Variante mit dBFS)
-        //        LimiterDb(-1.0);
-
-        //        // 8. Normalizer
-        //        NormalizeToTargetLevel(-1.0f);
-
-        //        // 9. Analyse aktualisieren
-        //        Analyze();
-        //    }
+       
         public void ApplyBroadcastChain()
         {
             if (audioBuffer == null || audioBuffer.Length == 0) return;
@@ -579,15 +518,7 @@ namespace DXVoiceProcessor
             }
         }
 
-        //public void ReduceNoise()
-        //{
-        //    float threshold = 0.01f; // anpassen
-        //    for (int i = 0; i < audioBuffer.Length; i++)
-        //    {
-        //        if (Math.Abs(audioBuffer[i]) < threshold)
-        //            audioBuffer[i] = 0;
-        //    }
-        //}
+        
 
         public void ApplyHighPass(int cutoffHz)
         {
@@ -1154,85 +1085,7 @@ namespace DXVoiceProcessor
         }
 
 
-        //////         12 Band Equalizer mit getrennter Kompressoreinstellung pro Band:
-        //////            Aufruf: 
-        ///
-        //////            // Standardfrequenzen definieren
-        //////    float[] freqs = { 90f, 150f, 220f, 300f, 430f, 600f, 850f, 1200f, 1700f, 2400f, 3300f, 4700f };
-        //////            EqBandSettings[] bands = new EqBandSettings[12];
-
-        //////for (int i = 0; i< 12; i++)
-        //////{
-        //////    bands[i] = new EqBandSettings
-        //////    {
-        //////        Frequency = freqs[i],
-        //////        GainDb = 0f,
-        //////        ThresholdDb = -12f,
-        //////        Ratio = 3f,
-        //////        AttackMs = 10,
-        //////        ReleaseMs = 100
-        //////    };
-        //////}
-
-        //////// Beispiel: Band 0 (90 Hz) auf +3 dB, Threshold -6 dB, Ratio 4:1
-        //////SetEqBand(bands, 0, 3f, -6f, 4f, 15, 120);
-
-        //////// Anwenden
-        //////Apply12BandEQWithCompressor(bands);
-        //public class EqBandProcessor
-        //{
-        //    public BiQuadFilter Filter { get; private set; }
-        //    public float ThresholdDb { get; set; }
-        //    public float Ratio { get; set; }
-        //    public int AttackMs { get; set; }
-        //    public int ReleaseMs { get; set; }
-
-        //    private float gainSmooth;
-        //    private float attackCoeff;
-        //    private float releaseCoeff;
-        //    private int sampleRate;
-
-        //    public EqBandProcessor(int sampleRate, float freq, float gainDb, float thresholdDb, float ratio, int attackMs, int releaseMs)
-        //    {
-        //        this.sampleRate = sampleRate;
-        //        Filter = BiQuadFilter.PeakingEQ(sampleRate, freq, 0.7f, gainDb);
-        //        ThresholdDb = thresholdDb;
-        //        Ratio = ratio;
-        //        AttackMs = attackMs;
-        //        ReleaseMs = releaseMs;
-        //        gainSmooth = 1.0f;
-
-        //        attackCoeff = (float)Math.Exp(-1.0 / (attackMs * 0.001 * sampleRate));
-        //        releaseCoeff = (float)Math.Exp(-1.0 / (releaseMs * 0.001 * sampleRate));
-        //    }
-
-        //    public void SetGain(float gainDb, float freq)
-        //    {
-        //        Filter = BiQuadFilter.PeakingEQ(sampleRate, freq, 0.7f, gainDb);
-        //    }
-
-        //    public float Process(float sample)
-        //    {
-        //        float filtered = Filter.Transform(sample);
-        //        float db = 20f * (float)Math.Log10(Math.Abs(filtered) + 1e-6f);
-        //        float desiredGain = 1.0f;
-
-        //        if (db > ThresholdDb)
-        //        {
-        //            float gainReduction = (db - ThresholdDb) * (1f - 1f / Ratio);
-        //            float newDb = db - gainReduction;
-        //            float newSample = (float)Math.Pow(10, newDb / 20f);
-        //            desiredGain = newSample / (Math.Abs(filtered) + 1e-6f);
-        //        }
-
-        //        if (desiredGain < gainSmooth)
-        //            gainSmooth = desiredGain + attackCoeff * (gainSmooth - desiredGain);
-        //        else
-        //            gainSmooth = desiredGain + releaseCoeff * (gainSmooth - desiredGain);
-
-        //        return filtered * gainSmooth;
-        //    }
-        //}
+ 
 
         private EqBandProcessor[] eqBands;
 
@@ -1514,56 +1367,56 @@ namespace DXVoiceProcessor
 
         public void NoiseReductionSpecial()
         {
-            //Für test auskommentiert
+           
             OnStatus("Noise Reduction (deaktiviert für Tests)");
-            //if (audioBuffer == null || audioBuffer.Length == 0)
-            //{
-            //    OnStatus("Keine Audiodaten vorhanden!");
-            //    return;
-            //}
+            if (audioBuffer == null || audioBuffer.Length == 0)
+            {
+                OnStatus("Keine Audiodaten vorhanden!");
+                return;
+            }
 
-            //try
-            //{
-            //    OnStatus("Starte RNNoise-Rauschunterdrückung...");
+            try
+            {
+                OnStatus("Starte RNNoise-Rauschunterdrückung...");
 
-            //    // Resampling auf 48 kHz
-            //    float[] buffer48 = Resample(audioBuffer, sampleRate, 48000);
-            //    const int frameSize = 480;
+                // Resampling auf 48 kHz
+                float[] buffer48 = Resample(audioBuffer, sampleRate, 48000);
+                const int frameSize = 480;
 
-            //    using (var denoiser = new Denoiser())
-            //    {
-            //        float[] frame = new float[frameSize];
+                using (var denoiser = new Denoiser())
+                {
+                    float[] frame = new float[frameSize];
 
-            //        for (int i = 0; i < buffer48.Length; i += frameSize)
-            //        {
-            //            int len = Math.Min(frameSize, buffer48.Length - i);
+                    for (int i = 0; i < buffer48.Length; i += frameSize)
+                    {
+                        int len = Math.Min(frameSize, buffer48.Length - i);
 
-            //            // Frame zurücksetzen
-            //            Array.Clear(frame, 0, frameSize);
+                        // Frame zurücksetzen
+                        Array.Clear(frame, 0, frameSize);
 
-            //            // Daten kopieren
-            //            Array.Copy(buffer48, i, frame, 0, len);
+                        // Daten kopieren
+                        Array.Copy(buffer48, i, frame, 0, len);
 
-            //            bool finish = (i + len) >= buffer48.Length;
+                        bool finish = (i + len) >= buffer48.Length;
 
-            //            // KORRIGIERT: Ohne AsSpan() - direkte float[] Übergabe
-            //            // Falls deine Denoiser-Methode Span erwartet, passe sie an oder nutze diesen Wrapper:
-            //            denoiser.Denoise(frame, len, finish);   // ← angepasster Aufruf
+                        // KORRIGIERT: Ohne AsSpan() - direkte float[] Übergabe
+                        // Falls deine Denoiser-Methode Span erwartet, passe sie an oder nutze diesen Wrapper:
+                        denoiser.Denoise(frame, finish);   // ← angepasster Aufruf
 
-            //            // Verarbeitete Daten zurückkopieren
-            //            Array.Copy(frame, 0, buffer48, i, len);
-            //        }
-            //    }
+                        // Verarbeitete Daten zurückkopieren
+                        Array.Copy(frame, 0, buffer48, i, len);
+                    }
+                }
 
-            //    // Zurück auf Original-Samplerate
-            //    audioBuffer = Resample(buffer48, 48000, sampleRate);
+                // Zurück auf Original-Samplerate
+                audioBuffer = Resample(buffer48, 48000, sampleRate);
 
-            //    OnStatus("✅ RNNoise-Rauschunterdrückung erfolgreich abgeschlossen.");
-            //}
-            //catch (Exception ex)
-            //{
-            //    OnStatus($"RNNoise Fehler: {ex.Message}");
-            //}
+                OnStatus("✅ RNNoise-Rauschunterdrückung erfolgreich abgeschlossen.");
+            }
+            catch (Exception ex)
+            {
+                OnStatus($"RNNoise Fehler: {ex.Message}");
+            }
         }
 
         // Hilfsmethode für Resampling

@@ -1,4 +1,9 @@
-﻿using System;
+﻿// DX Voice Processor
+// Copyright (c) 2026 Jürgen Häfele
+// Licensed under the GPL-3.0 license
+// See LICENSE file in the project root.
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;

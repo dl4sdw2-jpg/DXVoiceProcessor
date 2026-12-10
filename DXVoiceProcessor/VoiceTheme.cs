@@ -1,3 +1,9 @@
+// DX Voice Processor
+// Copyright (c) 2026 Jürgen Häfele
+// Licensed under the GPL-3.0 license
+// See LICENSE file in the project root.
+
+
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
