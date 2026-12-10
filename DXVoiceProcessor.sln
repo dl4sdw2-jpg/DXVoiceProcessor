@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.37327.16
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DXVoiceProcessor", "DXVoiceProcessor\DXVoiceProcessor.csproj", "{93FD20C8-6C00-4931-9786-599D8FEA51CE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{93FD20C8-6C00-4931-9786-599D8FEA51CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93FD20C8-6C00-4931-9786-599D8FEA51CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93FD20C8-6C00-4931-9786-599D8FEA51CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93FD20C8-6C00-4931-9786-599D8FEA51CE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FFAC2D3A-00A4-4939-841D-D2CDF3CB700C}
+	EndGlobalSection
+EndGlobal
