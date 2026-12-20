@@ -50,6 +50,7 @@ namespace DXVoiceProcessor
         private CancellationTokenSource previewCts;
         private Task previewTask;
         private VoiceAudioEngine.EqBandSettings[] baseline;
+        private VoiceAudioEngine.EqBandSettings[] calibrationBase;
 
         public EqualizerForm(
             VoiceAudioEngine.EqBandSettings[] settings, string presetName, EqProfileStore profileStore,
@@ -280,6 +281,9 @@ namespace DXVoiceProcessor
             CancelButton = btnCancel;
             PopulatePresets();
             SelectedPreset = IsPresetAvailable(presetName) ? presetName : "Flat (Reset)";
+            calibrationBase = profileStore.LastCalibrationBase == null
+                ? null
+                : CloneSettings(profileStore.LastCalibrationBase);
             baseline = CreatePreset(SelectedPreset);
             comboPresets.SelectedIndexChanged += (s, e) =>
             {
@@ -296,6 +300,17 @@ namespace DXVoiceProcessor
 
         public string SelectedPreset { get; private set; }
         public event Action<VoiceAudioEngine.EqBandSettings[]> SettingsChanged;
+
+        // Einmess-Basis des Mikrofons (null, solange nicht eingemessen wurde).
+        public VoiceAudioEngine.EqBandSettings[] CalibrationBase
+        {
+            get { return calibrationBase == null ? null : CloneSettings(calibrationBase); }
+        }
+
+        public bool HasCalibrationBase
+        {
+            get { return calibrationBase != null; }
+        }
 
         private async void BtnPreviewPtt_MouseDown(object sender, MouseEventArgs e)
         {
@@ -501,21 +516,27 @@ namespace DXVoiceProcessor
             try
             {
                 VoiceCalibrationResult result;
-                VoiceAudioEngine.EqBandSettings[] currentSettings = Settings;
+                // Immer von der neutralen Kurve aus messen, damit die Einmess-Basis nur das
+                // Mikrofon beschreibt und nicht zusätzlich das aktuell gewählte Preset enthält.
+                VoiceAudioEngine.EqBandSettings[] neutralSettings =
+                    CreatePresetSettings("Flat (Reset)");
                 using (var capture = new VoiceCalibrationCaptureForm(
-                    inputDevice, inputName, currentSettings))
+                    inputDevice, inputName, neutralSettings))
                 {
                     if (capture.ShowDialog(this) != DialogResult.OK)
                         return;
                     result = capture.Calibration;
                 }
 
-                using (var preview = new VoiceCalibrationPreviewForm(result, currentSettings))
+                using (var preview = new VoiceCalibrationPreviewForm(result, neutralSettings))
                 {
                     if (preview.ShowDialog(this) != DialogResult.OK)
                         return;
-                    LoadSettings(preview.SuggestedSettings);
+                    calibrationBase = CloneSettings(preview.SuggestedSettings);
+                    baseline = CreatePreset(SelectedPreset);
+                    LoadSettings(baseline);
                     UpdatePresetState();
+                    UpdateProfileButtons();
                 }
             }
             finally
@@ -850,7 +871,10 @@ namespace DXVoiceProcessor
         {
             if (!loading && lblPresetState != null)
                 lblPresetState.Text = VoiceLocalization.Translate(
-                    IsModified ? "Preset geändert" : "Preset unverändert");
+                    IsModified ? "Preset geändert" : "Preset unverändert") +
+                    (HasCalibrationBase
+                        ? " · " + VoiceLocalization.Translate("Einmessung als Basis")
+                        : string.Empty);
         }
 
         private static int Clamp(int value, int minimum, int maximum)
@@ -925,10 +949,46 @@ namespace DXVoiceProcessor
             CustomEqProfile profile = profileStore.FindProfile(name);
             if (profile != null)
                 return CloneSettings(profile.Settings);
-            return CreatePresetSettings(name);
+            return CombineWithBase(CreatePresetSettings(name), calibrationBase);
         }
 
-        private static VoiceAudioEngine.EqBandSettings[] CloneSettings(
+        // Die integrierten Mikrofon-Presets beschreiben die Abweichung eines Zielmikrofons
+        // von einer neutralen Kurve ("Flat (Reset)" = Bezug). Auf die Einmess-Basis werden
+        // genau diese Abweichungen addiert (bzw. bei negativen Werten subtrahiert).
+        // Ohne Einmessung (baseSettings == null) bleibt das Preset unverändert.
+        internal static VoiceAudioEngine.EqBandSettings[] CombineWithBase(
+            VoiceAudioEngine.EqBandSettings[] presetSettings,
+            VoiceAudioEngine.EqBandSettings[] baseSettings)
+        {
+            VoiceAudioEngine.EqBandSettings[] result = CloneSettings(presetSettings);
+            if (baseSettings == null)
+                return result;
+
+            VoiceAudioEngine.EqBandSettings[] neutral = CreatePresetSettings("Flat (Reset)");
+            for (int band = 0; band < result.Length; band++)
+            {
+                var measured = baseSettings[band];
+                var target = result[band];
+                var reference = neutral[band];
+                result[band] = new VoiceAudioEngine.EqBandSettings
+                {
+                    Frequency = Frequencies[band],
+                    GainDb = Round1(Clamp(
+                        measured.GainDb + (target.GainDb - reference.GainDb), -24f, 12f)),
+                    ThresholdDb = Round1(Clamp(
+                        measured.ThresholdDb + (target.ThresholdDb - reference.ThresholdDb), -60f, 0f)),
+                    Ratio = Round1(Clamp(
+                        measured.Ratio + (target.Ratio - reference.Ratio), 1f, 30f)),
+                    AttackMs = (int)Clamp(
+                        measured.AttackMs + (target.AttackMs - reference.AttackMs), 1, 300),
+                    ReleaseMs = (int)Clamp(
+                        measured.ReleaseMs + (target.ReleaseMs - reference.ReleaseMs), 10, 2000)
+                };
+            }
+            return result;
+        }
+
+        internal static VoiceAudioEngine.EqBandSettings[] CloneSettings(
             VoiceAudioEngine.EqBandSettings[] settings)
         {
             return settings.Select(band => new VoiceAudioEngine.EqBandSettings
@@ -940,6 +1000,16 @@ namespace DXVoiceProcessor
                 AttackMs = band.AttackMs,
                 ReleaseMs = band.ReleaseMs
             }).ToArray();
+        }
+
+        private static float Clamp(float value, float minimum, float maximum)
+        {
+            return Math.Max(minimum, Math.Min(maximum, value));
+        }
+
+        private static float Round1(float value)
+        {
+            return (float)Math.Round(value, 1, MidpointRounding.AwayFromZero);
         }
 
         private static void SetBand(VoiceAudioEngine.EqBandSettings[] settings, int band, float gain,

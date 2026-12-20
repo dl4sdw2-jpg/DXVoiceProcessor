@@ -523,7 +523,7 @@ namespace DXVoiceProcessor
                 table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, width));
             for (int i = 0; i < 13; i++)
                 table.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
-            string[] headings = { "Band", "Pegel", "Gain alt", "Gain neu", "Kompressor" };
+            string[] headings = { "Band", "Pegel", "Gain neutral", "Gain Basis", "Kompressor" };
             for (int column = 0; column < headings.Length; column++)
                 table.Controls.Add(MakeCell(headings[column], true), column, 0);
 
@@ -543,9 +543,9 @@ namespace DXVoiceProcessor
             layout.Controls.Add(new Label
             {
                 Text = string.IsNullOrEmpty(result.Warning)
-                    ? VoiceLocalization.Translate("Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Übernehmen lädt ihn in den Dialog; erst „Anwenden“ ändert den aktiven EQ.")
+                    ? VoiceLocalization.Translate("Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons. Mikrofon-Presets werden auf diese Basis addiert; erst „Anwenden“ ändert den aktiven EQ.")
                     : result.Warning + Environment.NewLine +
-                        VoiceLocalization.Translate("Der Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Erst „Anwenden“ ändert den aktiven EQ."),
+                        VoiceLocalization.Translate("Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons; Presets werden darauf addiert. Erst „Anwenden“ ändert den aktiven EQ."),
                 Dock = DockStyle.Fill,
                 Font = VoiceTheme.Small,
                 ForeColor = string.IsNullOrEmpty(result.Warning) ? VoiceTheme.TextSecondary : VoiceTheme.Warning,

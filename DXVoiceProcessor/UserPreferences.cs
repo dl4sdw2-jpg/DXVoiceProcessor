@@ -242,8 +242,8 @@ namespace DXVoiceProcessor
                 { "Der Profilname muss 1 bis 40 Zeichen lang sein.", new[] { "Der Profilname muss 1 bis 40 Zeichen lang sein.", "The profile name must be between 1 and 40 characters.", "El nombre del perfil debe tener entre 1 y 40 caracteres." } },
                 { "Band ", new[] { "Band ", "Band ", "Banda " } },
                 { "Pegel", new[] { "Pegel", "Level", "Nivel" } },
-                { "Gain alt", new[] { "Gain alt", "Old gain", "Ganancia anterior" } },
-                { "Gain neu", new[] { "Gain neu", "New gain", "Ganancia nueva" } },
+                { "Gain neutral", new[] { "Gain neutral", "Neutral gain", "Ganancia neutra" } },
+                { "Gain Basis", new[] { "Gain Basis", "Base gain", "Ganancia base" } },
                 { "Kompressor", new[] { "Kompressor", "Compressor", "Compresor" } },
                 { "Vorschlag übernehmen", new[] { "Vorschlag übernehmen", "Apply suggestion", "Aplicar sugerencia" } },
                 { "Verwerfen", new[] { "Verwerfen", "Discard", "Descartar" } },
@@ -273,8 +273,10 @@ namespace DXVoiceProcessor
                 { "Keine Sprache erkannt. Sie können die Einmessung erneut starten.", new[] { "Keine Sprache erkannt. Sie können die Einmessung erneut starten.", "No speech detected. You can start calibration again.", "No se detectó voz. Puede iniciar la calibración de nuevo." } },
                 { "Einmessung abgebrochen.", new[] { "Einmessung abgebrochen.", "Calibration cancelled.", "Calibración cancelada." } },
                 { "Einmessung fehlgeschlagen. Sie können es erneut versuchen.", new[] { "Einmessung fehlgeschlagen. Sie können es erneut versuchen.", "Calibration failed. You can try again.", "La calibración falló. Puede intentarlo de nuevo." } },
-                { "Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Übernehmen lädt ihn in den Dialog; erst „Anwenden“ ändert den aktiven EQ.", new[] { "Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Übernehmen lädt ihn in den Dialog; erst „Anwenden“ ändert den aktiven EQ.", "The suggestion is intentionally limited (max. ±3 dB EQ). Accept it to load it into the dialog; only Apply changes the active EQ.", "La sugerencia está limitada intencionalmente (máx. ±3 dB EQ). Acéptela para cargarla en el diálogo; solo Aplicar cambia el EQ activo." } },
-                { "Der Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Erst „Anwenden“ ändert den aktiven EQ.", new[] { "Der Vorschlag ist bewusst begrenzt (max. ±3 dB EQ). Erst „Anwenden“ ändert den aktiven EQ.", "The suggestion is intentionally limited (max. ±3 dB EQ). Only Apply changes the active EQ.", "La sugerencia está limitada intencionalmente (máx. ±3 dB EQ). Solo Aplicar cambia el EQ activo." } }
+                { "Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons. Mikrofon-Presets werden auf diese Basis addiert; erst „Anwenden“ ändert den aktiven EQ.", new[] { "Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons. Mikrofon-Presets werden auf diese Basis addiert; erst „Anwenden“ ändert den aktiven EQ.", "The suggestion (max. ±3 dB EQ) becomes the microphone's calibration base. Microphone presets are added on top of this base; only Apply changes the active EQ.", "La sugerencia (máx. ±3 dB EQ) se convierte en la base de calibración del micrófono. Los preajustes de micrófono se suman a esta base; solo Aplicar cambia el EQ activo." } },
+                { "Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons; Presets werden darauf addiert. Erst „Anwenden“ ändert den aktiven EQ.", new[] { "Der Vorschlag (max. ±3 dB EQ) wird zur Einmess-Basis des Mikrofons; Presets werden darauf addiert. Erst „Anwenden“ ändert den aktiven EQ.", "The suggestion (max. ±3 dB EQ) becomes the microphone's calibration base; presets are added on top of it. Only Apply changes the active EQ.", "La sugerencia (máx. ±3 dB EQ) se convierte en la base de calibración del micrófono; los preajustes se suman a ella. Solo Aplicar cambia el EQ activo." } },
+                { "Einmessung als Basis", new[] { "Einmessung als Basis", "calibration as base", "calibración como base" } },
+                { "Die gespeicherte Einmess-Basis war ungültig und wurde ignoriert.", new[] { "Die gespeicherte Einmess-Basis war ungültig und wurde ignoriert.", "The saved calibration base was invalid and has been ignored.", "La base de calibración guardada no era válida y se ignoró." } }
             };
 
         private static readonly string[] LanguageNames = { "Deutsch", "English", "Español" };

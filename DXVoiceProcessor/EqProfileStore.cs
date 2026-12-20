@@ -55,6 +55,8 @@ namespace DXVoiceProcessor
         public string LastPreset { get; private set; }
         public VoiceAudioEngine.EqBandSettings[] LastSettings { get; private set; }
         public bool LastSettingsModified { get; private set; }
+        // Einmess-Basis des Mikrofons; null, solange keine Einmessung übernommen wurde.
+        public VoiceAudioEngine.EqBandSettings[] LastCalibrationBase { get; private set; }
         public string LoadWarning { get; private set; }
         public IReadOnlyList<CustomEqProfile> Profiles { get { return profiles.AsReadOnly(); } }
 
@@ -126,6 +128,15 @@ namespace DXVoiceProcessor
                 LastSettingsModified = document.LastSettingsModified;
             }
 
+            if (document.CalibrationBase != null)
+            {
+                if (IsValidSettings(document.CalibrationBase))
+                    LastCalibrationBase = CloneSettings(document.CalibrationBase);
+                else
+                    warnings.Add(VoiceLocalization.Translate(
+                        "Die gespeicherte Einmess-Basis war ungültig und wurde ignoriert."));
+            }
+
             if (warnings.Count > 0)
                 LoadWarning = string.Join("\r\n", warnings.Distinct().ToArray());
         }
@@ -192,7 +203,8 @@ namespace DXVoiceProcessor
             if (string.Equals(LastPreset, profile.Name, StringComparison.OrdinalIgnoreCase))
             {
                 LastPreset = "Flat (Reset)";
-                LastSettings = EqualizerForm.CreatePresetSettings(LastPreset);
+                LastSettings = EqualizerForm.CombineWithBase(
+                    EqualizerForm.CreatePresetSettings(LastPreset), LastCalibrationBase);
                 LastSettingsModified = false;
             }
             try
@@ -210,19 +222,23 @@ namespace DXVoiceProcessor
         }
 
         public void SaveLastSelection(
-            string presetName, VoiceAudioEngine.EqBandSettings[] settings, bool modified)
+            string presetName, VoiceAudioEngine.EqBandSettings[] settings, bool modified,
+            VoiceAudioEngine.EqBandSettings[] calibrationBase = null)
         {
             if (!IsValidName(presetName) ||
                 !IsBuiltIn(presetName) && FindProfile(presetName) == null ||
-                !IsValidSettings(settings))
+                !IsValidSettings(settings) ||
+                calibrationBase != null && !IsValidSettings(calibrationBase))
                 throw new ArgumentException("Das ausgewählte EQ-Preset oder seine Werte sind ungültig.");
 
             string previousPreset = LastPreset;
             VoiceAudioEngine.EqBandSettings[] previousSettings = LastSettings;
             bool previousModified = LastSettingsModified;
+            VoiceAudioEngine.EqBandSettings[] previousBase = LastCalibrationBase;
             LastPreset = presetName;
             LastSettings = CloneSettings(settings);
             LastSettingsModified = modified;
+            LastCalibrationBase = calibrationBase == null ? null : CloneSettings(calibrationBase);
             try
             {
                 SaveDocument();
@@ -232,6 +248,7 @@ namespace DXVoiceProcessor
                 LastPreset = previousPreset;
                 LastSettings = previousSettings;
                 LastSettingsModified = previousModified;
+                LastCalibrationBase = previousBase;
                 throw;
             }
         }
@@ -256,6 +273,7 @@ namespace DXVoiceProcessor
                 LastPreset = LastPreset,
                 LastSettings = CloneSettings(LastSettings),
                 LastSettingsModified = LastSettingsModified,
+                CalibrationBase = LastCalibrationBase == null ? null : CloneSettings(LastCalibrationBase),
                 Profiles = profiles.Select(Clone).ToList()
             };
 
@@ -357,6 +375,7 @@ namespace DXVoiceProcessor
             public string LastPreset { get; set; }
             public VoiceAudioEngine.EqBandSettings[] LastSettings { get; set; }
             public bool LastSettingsModified { get; set; }
+            public VoiceAudioEngine.EqBandSettings[] CalibrationBase { get; set; }
             public List<CustomEqProfile> Profiles { get; set; }
         }
     }

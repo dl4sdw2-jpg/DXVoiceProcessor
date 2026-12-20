@@ -39,6 +39,8 @@ The 12-band equalizer includes predefined presets designed to reproduce the char
 
 These presets provide a convenient starting point for achieving a particular microphone sound.
 
+If the microphone has been calibrated first, the calibration result is used as the base curve. Selecting a built-in studio microphone preset adds the preset's characteristic curve (its deviation from a neutral response) on top of this base, so the calibrated microphone takes on the sound of the selected preset microphone. Selecting "Flat (Reset)" uses the plain calibration base. Custom profiles are stored as complete settings and are loaded unchanged.
+
 Users can further adjust the equalizer and individual band compressors to fine-tune the result according to their personal preferences and operating conditions.
 
 ### PTT Control

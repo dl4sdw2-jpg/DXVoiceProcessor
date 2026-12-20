@@ -724,7 +724,8 @@ namespace DXVoiceProcessor
                 ApplySettingsToEngine(activeSettings);
                 try
                 {
-                    profileStore.SaveLastSelection(activePreset, activeSettings, presetModified);
+                    profileStore.SaveLastSelection(
+                        activePreset, activeSettings, presetModified, dialog.CalibrationBase);
                 }
                 catch (Exception ex) when (
                     ex is IOException || ex is UnauthorizedAccessException ||
